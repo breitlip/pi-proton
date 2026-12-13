@@ -74,10 +74,14 @@ import { Type } from "typebox";
 
 /**
  * Config file location. Overridable via PROTON_CONFIG_PATH (tests, non-standard
- * installs); defaults to next to this extension.
+ * installs); defaults to next to this extension. Resolved per call so the env
+ * override also works when index.ts is imported before the variable is set.
  */
-const CONFIG_PATH =
-  process.env.PROTON_CONFIG_PATH?.trim() || join(homedir(), ".pi", "agent", "extensions", "proton", "config.json");
+function configPath(): string {
+  return (
+    process.env.PROTON_CONFIG_PATH?.trim() || join(homedir(), ".pi", "agent", "extensions", "proton", "config.json")
+  );
+}
 
 interface Credentials {
   email: string;
@@ -123,9 +127,10 @@ interface NormalizedConfig {
 }
 
 function readConfigFile(): ConfigFile | null {
-  if (!existsSync(CONFIG_PATH)) return null;
+  const path = configPath();
+  if (!existsSync(path)) return null;
   try {
-    const raw = JSON.parse(readFileSync(CONFIG_PATH, "utf8")) as ConfigFile;
+    const raw = JSON.parse(readFileSync(path, "utf8")) as ConfigFile;
     if (typeof raw !== "object" || raw === null) return null;
     return raw;
   } catch {
@@ -201,9 +206,10 @@ function listAccountSummaries(): Array<{ name: string; email: string }> {
 }
 
 function writeConfigFile(next: ConfigFile): void {
-  mkdirSync(dirname(CONFIG_PATH), { recursive: true });
-  writeFileSync(CONFIG_PATH, `${JSON.stringify(next, null, 2)}\n`);
-  chmodSync(CONFIG_PATH, 0o600);
+  const path = configPath();
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`);
+  chmodSync(path, 0o600);
 }
 
 function writeNormalized(next: NormalizedConfig): void {
@@ -502,18 +508,49 @@ export function __setSmtpTransportFactory(factory: SmtpTransportFactory | null):
 }
 
 /**
+ * imapflow throws a bare "Command failed" for any server NO/BAD reply and
+ * attaches details (responseStatus/responseText/executedCommand). Surface them
+ * — Bridge answers wrong passwords with a generic "no such user", which is
+ * otherwise impossible to tell apart from a wrong address.
+ */
+interface ImapErrorDetails {
+  responseStatus?: string;
+  responseText?: string;
+  executedCommand?: string;
+}
+
+function describeImapError(error: unknown): string {
+  const base = error instanceof Error ? error.message : String(error);
+  const details = error as ImapErrorDetails;
+  const parts: string[] = [];
+  // Command *name* only — the payload of AUTHENTICATE/LOGIN carries credentials.
+  if (typeof details.executedCommand === "string" && details.executedCommand.trim()) {
+    parts.push(`command: ${details.executedCommand.trim().split(/\s+/)[0]}`);
+  }
+  if (typeof details.responseStatus === "string" && details.responseStatus) {
+    parts.push(`status: ${details.responseStatus}`);
+  }
+  if (typeof details.responseText === "string" && details.responseText) {
+    parts.push(`server said: ${details.responseText}`);
+  }
+  return parts.length > 0 ? `${base} (${parts.join(", ")})` : base;
+}
+
+/**
  * Turn a raw connect/auth failure into a message that points at the usual
  * Proton Mail Bridge causes (not running / wrong Bridge password).
  */
 function bridgeConnectionError(error: unknown): Error {
-  const msg = error instanceof Error ? error.message : String(error);
+  const msg = describeImapError(error);
   const lower = msg.toLowerCase();
   const isAuth =
     lower.includes("auth") ||
     lower.includes("password") ||
     lower.includes("login") ||
     lower.includes("credential") ||
-    lower.includes("invalid");
+    lower.includes("invalid") ||
+    lower.includes("no such user") ||
+    lower.includes("too many");
   const { host, port } = bridgeImapConfig();
   const hint = isAuth
     ? "Authentication failed — the Bridge password (shown in Proton Mail Bridge, NOT your Proton login password) may be wrong. Re-run /proton-auth."
@@ -1460,8 +1497,11 @@ export default function (pi: ExtensionAPI) {
         const found = list.find((m) => m.path === "INBOX");
         inbox = { messages: found?.status?.messages ?? 0, unread: found?.status?.unseen ?? 0 };
       } catch (error) {
-        const msg = error instanceof Error ? error.message : String(error);
-        ctx.ui.notify(`Bridge connection failed: ${msg}`, "error");
+        const msg = describeImapError(error);
+        ctx.ui.notify(
+          `Bridge connection failed: ${msg}. "no such user"/"too many login attempts" from Bridge usually means a wrong password (the Bridge password, not your Proton login password); Bridge rate-limits after a few failures — wait a few minutes, then retry.`,
+          "error",
+        );
         return;
       } finally {
         try {
@@ -1516,7 +1556,7 @@ export default function (pi: ExtensionAPI) {
             "info",
           );
         } catch (error) {
-          const msg = error instanceof Error ? error.message : String(error);
+          const msg = describeImapError(error);
           ctx.ui.notify(`Bridge connection failed: ${msg}. Is Proton Mail Bridge running and signed in?`, "error");
         } finally {
           try {
@@ -1599,7 +1639,7 @@ export default function (pi: ExtensionAPI) {
 
       try {
         saveSettings(next);
-        ctx.ui.notify(`Settings saved to ${CONFIG_PATH} (mode 0600).`, "info");
+        ctx.ui.notify(`Settings saved to ${configPath()} (mode 0600).`, "info");
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
         ctx.ui.notify(`Could not save settings: ${msg}`, "error");
