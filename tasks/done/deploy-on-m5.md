@@ -93,7 +93,7 @@ keep its Notes / Log + acceptance criteria up to date as you go.
   error "Bridge connection failed: Command failed". Diagnosed via Bridge logs
   (`~/Library/Application Support/protonmail/bridge-v3/logs/`) + controlled
   probes:
-  - 14:31 attempt: Bridge logged `AUTHENTICATE` for `peter@breitling.name` →
+  - 14:31 attempt: Bridge logged `AUTHENTICATE` for `peter@example.com` →
     `no such user` → login failed.
   - imapflow throws a bare `Command failed` on any NO/BAD reply and hides the
     server text; the extension only showed `error.message`.
@@ -121,7 +121,7 @@ keep its Notes / Log + acceptance criteria up to date as you go.
   nodemailer STARTTLS flow against Bridge settings at that point. Draft-only
   mode never touches SMTP, so this does not block the smoke test.
 - 2026-12-13 (m5): user re-ran `/proton-auth` with the correct Bridge password
-  after the rate-limit cooldown — success: account `peter@breitling.name`
+  after the rate-limit cooldown — success: account `peter@example.com`
   configured, inbox reachable (38026 messages, 2 unread), sending mode
   DRAFT-ONLY. Config saved to `~/.pi/agent/extensions/proton/config.json`
   (mode 0600 verified); settings `{"allowSend": false, "confirmSends": true}`
@@ -129,7 +129,7 @@ keep its Notes / Log + acceptance criteria up to date as you go.
 - 2026-12-13 (m5): smoke test (fresh headless pi session, real tool calls):
   - `proton_folders` → 23 mailboxes: INBOX, Sent, Drafts, Archive, Spam,
     Trash, All Mail, Folders, Labels (+ Labels/[Gmail], [Imap],
-    breitling.name 08-02-2026 20:32, Deleted Messages, Important, IVY, Misc,
+    migration-label, Deleted Messages, Important, IVY, Misc,
     Notes, Priority, Sent Messages, SFG), Recovered Messages, Starred.
   - `proton_list` (INBOX, limit 3) → 3 recent messages returned (newsletters
     - a forwarded message), newest first.
