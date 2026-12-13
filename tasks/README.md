@@ -5,19 +5,19 @@ is a markdown file in this folder, versioned with the code.
 
 ## Status legend
 
-| status        | meaning                                            |
-| ------------- | -------------------------------------------------- |
-| `todo`        | not started                                        |
-| `in-progress` | actively being worked                              |
-| `blocked`     | waiting on something (credentials, ToS, external)  |
-| `done`        | complete (acceptance criteria all ticked)          |
-| `dropped`     | decided not to do                                  |
+| status        | meaning                                           |
+| ------------- | ------------------------------------------------- |
+| `todo`        | not started                                       |
+| `in-progress` | actively being worked                             |
+| `blocked`     | waiting on something (credentials, ToS, external) |
+| `done`        | complete (acceptance criteria all ticked)         |
+| `dropped`     | decided not to do                                 |
 
 ## Index
 
-| task | status | priority | file |
-| ---- | ------ | -------- | ---- |
-| Deploy on m5 (Bridge host) | todo | medium | [deploy-on-m5.md](deploy-on-m5.md) |
+| task                       | status | priority | file                               |
+| -------------------------- | ------ | -------- | ---------------------------------- |
+| Deploy on m5 (Bridge host) | todo   | medium   | [deploy-on-m5.md](deploy-on-m5.md) |
 
 ## Conventions
 

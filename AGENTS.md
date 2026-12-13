@@ -62,7 +62,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci && npm run check` on push/PR.
   dynamically importing `index.ts`.
 - **Settings are read from disk at call time** (`getSettings()` per invocation),
   so `/proton-config` toggles take effect immediately without re-registering
-  tools. Tool *descriptions* are computed at registration time — they reflect
+  tools. Tool _descriptions_ are computed at registration time — they reflect
   the mode at load, while result text always reflects reality.
 - **Bridge connection config** is read from env at call time via
   `bridgeImapConfig()` / `bridgeSmtpConfig()` / `bridgeTlsOptions()`. Defaults
@@ -76,7 +76,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci && npm run check` on push/PR.
 - **Test seams** (named exports, used only by tests):
   `__setImapClientFactory(fn|null)` and `__setSmtpTransportFactory(fn|null)`
   (pass `null` to restore defaults). The enforcement test relies on the SMTP
-  factory *never being called* when `allowSend=false`.
+  factory _never being called_ when `allowSend=false`.
 - **Drafts**: `buildRawMail()` builds MIME with a nodemailer stream transport
   (no network), then IMAP `APPEND` to `Drafts` with `\Draft`. Bridge forwards an
   APPEND-with-`\Draft` to Proton as a real draft, synced to web/mobile.
@@ -129,7 +129,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci && npm run check` on push/PR.
 ## Shared gotchas (inherited from pi-gmail — do not regress)
 
 - **mailparser v3 address shape**: `from`/`to`/`cc` come back as
-  `{ value: [{name, address}], html, text }`, *not* `{name, address}`. Always
+  `{ value: [{name, address}], html, text }`, _not_ `{name, address}`. Always
   normalize with `toAddressList()`.
 - **imapflow return types**: `fetchOne()` → `false | FetchMessageObject |
   undefined` (check `!msg || !msg.x`); `search()` → `number[] | false |
@@ -174,7 +174,7 @@ CI (`.github/workflows/ci.yml`) runs `npm ci && npm run check` on push/PR.
   Draft-only behavior check: asking pi to call `proton_send` must return
   `NOT SENT — sending is disabled (allowSend=false — draft-only mode) …` and
   create a draft in `Drafts` (clean up test drafts afterwards via IMAP `search`
-  + `messageDelete`).
+  - `messageDelete`).
 
 - Live tests need a running Bridge: `PROTON_LIVE=1 npm run test:live`.
 - Commit with clear messages; push to `main` on `origin`

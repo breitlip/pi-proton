@@ -16,7 +16,7 @@ remote peer is Proton itself, reached by Bridge.
 1. Install **Proton Mail Bridge** and sign in (paid plan required):
    <https://proton.me/mail/bridge>
 2. In Bridge, open your account's **Mailbox details** and copy the generated
-   **Bridge password** (it is *not* your Proton login password). Note the local
+   **Bridge password** (it is _not_ your Proton login password). Note the local
    IMAP/SMTP ports Bridge shows (defaults: IMAP `1143`, SMTP `1025`).
 3. In pi, run:
 
@@ -42,11 +42,11 @@ phish, leak, or commit you — so the safe state is "can prepare, can't send".
 
 The behavior is controlled by two settings (see below):
 
-| `allowSend` | `confirmSends` | Behavior of `proton_send` / `proton_reply` |
-| --- | --- | --- |
-| `false` **(default)** | any | **Never sends.** Saves a draft to `Drafts`. No SMTP connection is opened. |
-| `true` | `true` **(default)** | Asks for interactive confirmation right before sending. Declining (or running headless with no UI) falls back to saving a draft. |
-| `true` | `false` | Sends without confirmation — including headless. Only use this deliberately. |
+| `allowSend`           | `confirmSends`       | Behavior of `proton_send` / `proton_reply`                                                                                       |
+| --------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `false` **(default)** | any                  | **Never sends.** Saves a draft to `Drafts`. No SMTP connection is opened.                                                        |
+| `true`                | `true` **(default)** | Asks for interactive confirmation right before sending. Declining (or running headless with no UI) falls back to saving a draft. |
+| `true`                | `false`              | Sends without confirmation — including headless. Only use this deliberately.                                                     |
 
 Tool descriptions/prompts reflect the active mode so the LLM knows what will
 happen, and every tool result states explicitly whether the mail was sent or
@@ -75,7 +75,7 @@ before the `@` also works). Without it:
 
 - one account configured → that account is used
 - several configured → the **default account** is set with `/proton-auth` →
-  *Set default account*, or the tool errors and lists the configured accounts
+  _Set default account_, or the tool errors and lists the configured accounts
 
 `PROTON_EMAIL` / `PROTON_BRIDGE_PASSWORD` env overrides still apply, but only
 when a tool call does **not** name an account (env wins over the file, as
@@ -123,12 +123,12 @@ The config file next to the extension (default:
 Defaults assume Proton Mail Bridge runs **on this machine** (loopback). Override
 via environment variables if Bridge is elsewhere (e.g. another WireGuard peer):
 
-| Env var | Default | Purpose |
-| --- | --- | --- |
-| `PROTON_IMAP_HOST` / `PROTON_IMAP_PORT` | `127.0.0.1` / `1143` | Bridge IMAP endpoint |
-| `PROTON_SMTP_HOST` / `PROTON_SMTP_PORT` | `127.0.0.1` / `1025` | Bridge SMTP endpoint |
-| `PROTON_TLS_CA_FILE` | *(unset)* | Bridge CA cert to verify; when unset the local self-signed cert is accepted (safe on loopback) |
-| `PROTON_CONFIG_PATH` | `~/.pi/agent/extensions/proton/config.json` | Config file location |
+| Env var                                 | Default                                     | Purpose                                                                                        |
+| --------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `PROTON_IMAP_HOST` / `PROTON_IMAP_PORT` | `127.0.0.1` / `1143`                        | Bridge IMAP endpoint                                                                           |
+| `PROTON_SMTP_HOST` / `PROTON_SMTP_PORT` | `127.0.0.1` / `1025`                        | Bridge SMTP endpoint                                                                           |
+| `PROTON_TLS_CA_FILE`                    | _(unset)_                                   | Bridge CA cert to verify; when unset the local self-signed cert is accepted (safe on loopback) |
+| `PROTON_CONFIG_PATH`                    | `~/.pi/agent/extensions/proton/config.json` | Config file location                                                                           |
 
 Bridge serves STARTTLS with a self-signed certificate. On loopback accepting it
 is fine; set `PROTON_TLS_CA_FILE` to verify instead. Bridge must be listening on
@@ -136,17 +136,17 @@ an interface reachable from where pi runs (loopback by default).
 
 ## Tools
 
-| Tool | Purpose |
-| --- | --- |
-| `proton_folders` | List folders/labels with message + unread counts |
-| `proton_list` | List recent emails (newest first); optional `query` full-text search, `unreadOnly` |
-| `proton_read` | Read an email by id: headers, text body, attachment list |
-| `proton_send` | Compose a new email (to/cc/bcc, text or html) — **sends only when `allowSend` is true; otherwise saves a draft** |
-| `proton_reply` | Reply to an email by id (threads via Reply-To/Message-ID/References) — same send guard as `proton_send` |
-| `proton_draft` | Save a draft to the Drafts folder (never sends); optionally replace an existing draft |
-| `proton_mark` | Mark read/unread/starred/unstarred |
-| `proton_move` | Move to another folder/label (e.g. `trash`, `spam`, or an exact mailbox name) |
-| `proton_save_attachment` | Download an attachment to a local file (max 100 MB) |
+| Tool                     | Purpose                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `proton_folders`         | List folders/labels with message + unread counts                                                                 |
+| `proton_list`            | List recent emails (newest first); optional `query` full-text search, `unreadOnly`                               |
+| `proton_read`            | Read an email by id: headers, text body, attachment list                                                         |
+| `proton_send`            | Compose a new email (to/cc/bcc, text or html) — **sends only when `allowSend` is true; otherwise saves a draft** |
+| `proton_reply`           | Reply to an email by id (threads via Reply-To/Message-ID/References) — same send guard as `proton_send`          |
+| `proton_draft`           | Save a draft to the Drafts folder (never sends); optionally replace an existing draft                            |
+| `proton_mark`            | Mark read/unread/starred/unstarred                                                                               |
+| `proton_move`            | Move to another folder/label (e.g. `trash`, `spam`, or an exact mailbox name)                                    |
+| `proton_save_attachment` | Download an attachment to a local file (max 100 MB)                                                              |
 
 All tools accept the optional `account` parameter (see [Multi-account](#multi-account)).
 
