@@ -1647,20 +1647,32 @@ export default function (pi: ExtensionAPI) {
     },
   });
 
-  // ---- session_start notice ---------------------------------------------------
+  // ---- session_start notice (anomalies only) ----------------------------------
+  // Pi's info toast is a single slot — the last extension to notify wins — so
+  // stay quiet in the normal, safe state (account configured + draft-only) and
+  // only speak up when something needs attention: nothing configured, or real
+  // sending enabled.
   pi.on("session_start", async (_event, ctx) => {
     const norm = readNormalized();
-    const mode = getSettings().allowSend ? "sending enabled" : "DRAFT-ONLY mode (sending disabled)";
-    if (norm) {
-      const accounts = Object.entries(norm.accounts)
-        .map(([n, a]) => `${a.email}${n === norm.defaultAccount ? " (default)" : ""}`)
-        .join(", ");
-      ctx.ui.notify(`Proton Mail ready: ${accounts} — ${mode}`, "info");
-    } else {
+    if (!norm) {
       ctx.ui.notify(
-        `Proton Mail extension loaded — run /proton-auth to configure (Proton Mail Bridge must be running). ${mode}.`,
+        "Proton Mail extension loaded but no account is configured — run /proton-auth (Proton Mail Bridge must be running on this machine).",
         "info",
       );
+      return;
     }
+    const settings = getSettings();
+    if (!settings.allowSend) return; // configured + draft-only: silent by design
+    const accounts = Object.entries(norm.accounts)
+      .map(([n, a]) => `${a.email}${n === norm.defaultAccount ? " (default)" : ""}`)
+      .join(", ");
+    ctx.ui.notify(
+      `Proton Mail: SENDING ENABLED for ${accounts} — proton_send/proton_reply can send real email` +
+        (settings.confirmSends
+          ? " (with confirmation before each send)"
+          : " WITHOUT confirmation, including headless") +
+        `. Switch back to draft-only with /proton-config.`,
+      "warning",
+    );
   });
 }
