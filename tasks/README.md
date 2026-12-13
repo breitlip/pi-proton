@@ -15,9 +15,10 @@ is a markdown file in this folder, versioned with the code.
 
 ## Index
 
-| task                       | status | priority | file                               |
-| -------------------------- | ------ | -------- | ---------------------------------- |
-| Deploy on m5 (Bridge host) | todo   | medium   | [deploy-on-m5.md](deploy-on-m5.md) |
+| task | status | priority | file |
+| ---- | ------ | -------- | ---- |
+
+_(no open tasks — see `done/`)_
 
 ## Conventions
 
